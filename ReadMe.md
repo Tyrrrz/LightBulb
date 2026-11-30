@@ -52,5 +52,6 @@ Its primary objective is to match the color of the screen to the light sources o
 
 ## Screenshots
 
-![dashboard](.assets/dashboard.png)
-![settings](.assets/settings.png)
+| Dashboard | Settings |
+| :---: | :---: |
+| ![Dashboard](.assets/dashboard.png) | ![Settings](.assets/settings.png) |
