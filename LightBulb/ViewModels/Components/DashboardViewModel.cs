@@ -94,17 +94,14 @@ public partial class DashboardViewModel : ViewModelBase
             )
         );
 
-        _updateConfigurationTimer = new Timer(
-            TimeSpan.FromMilliseconds(50),
-            () => Dispatcher.UIThread.Post(UpdateConfiguration)
+        _updateConfigurationTimer = new Timer(TimeSpan.FromMilliseconds(50), () =>
+            Dispatcher.UIThread.Post(UpdateConfiguration)
         );
-        _updateInstantTimer = new Timer(
-            TimeSpan.FromMilliseconds(50),
-            () => Dispatcher.UIThread.Post(UpdateInstant)
+        _updateInstantTimer = new Timer(TimeSpan.FromMilliseconds(50), () =>
+            Dispatcher.UIThread.Post(UpdateInstant)
         );
-        _updateIsPausedTimer = new Timer(
-            TimeSpan.FromSeconds(1),
-            () => Dispatcher.UIThread.Post(UpdateIsPaused)
+        _updateIsPausedTimer = new Timer(TimeSpan.FromSeconds(1), () =>
+            Dispatcher.UIThread.Post(UpdateIsPaused)
         );
     }
 
@@ -264,74 +261,60 @@ public partial class DashboardViewModel : ViewModelBase
 
         if (_settingsService.ToggleHotKey != HotKey.None)
         {
-            _hotKeyService.RegisterHotKey(
-                _settingsService.ToggleHotKey,
-                () => IsEnabled = !IsEnabled
+            _hotKeyService.RegisterHotKey(_settingsService.ToggleHotKey, () =>
+                IsEnabled = !IsEnabled
             );
         }
 
         if (_settingsService.ToggleWindowHotKey != HotKey.None)
         {
-            _hotKeyService.RegisterHotKey(
-                _settingsService.ToggleWindowHotKey,
-                () => Application.Current?.ApplicationLifetime?.TryGetMainWindow()?.Toggle()
+            _hotKeyService.RegisterHotKey(_settingsService.ToggleWindowHotKey, () =>
+                Application.Current?.ApplicationLifetime?.TryGetMainWindow()?.Toggle()
             );
         }
 
         if (_settingsService.IncreaseTemperatureOffsetHotKey != HotKey.None)
         {
-            _hotKeyService.RegisterHotKey(
-                _settingsService.IncreaseTemperatureOffsetHotKey,
-                () =>
-                {
-                    TemperatureOffset += Math.Min(
-                        100,
-                        _settingsService.MaximumTemperature - TargetConfiguration.Temperature
-                    );
-                }
-            );
+            _hotKeyService.RegisterHotKey(_settingsService.IncreaseTemperatureOffsetHotKey, () =>
+            {
+                TemperatureOffset += Math.Min(
+                    100,
+                    _settingsService.MaximumTemperature - TargetConfiguration.Temperature
+                );
+            });
         }
 
         if (_settingsService.DecreaseTemperatureOffsetHotKey != HotKey.None)
         {
-            _hotKeyService.RegisterHotKey(
-                _settingsService.DecreaseTemperatureOffsetHotKey,
-                () =>
-                {
-                    TemperatureOffset += Math.Max(
-                        -100,
-                        _settingsService.MinimumTemperature - TargetConfiguration.Temperature
-                    );
-                }
-            );
+            _hotKeyService.RegisterHotKey(_settingsService.DecreaseTemperatureOffsetHotKey, () =>
+            {
+                TemperatureOffset += Math.Max(
+                    -100,
+                    _settingsService.MinimumTemperature - TargetConfiguration.Temperature
+                );
+            });
         }
 
         if (_settingsService.IncreaseBrightnessOffsetHotKey != HotKey.None)
         {
-            _hotKeyService.RegisterHotKey(
-                _settingsService.IncreaseBrightnessOffsetHotKey,
-                () =>
-                {
-                    BrightnessOffset += Math.Min(
-                        0.05,
-                        _settingsService.MaximumBrightness - TargetConfiguration.Brightness
-                    );
-                }
-            );
+            _hotKeyService.RegisterHotKey(_settingsService.IncreaseBrightnessOffsetHotKey, () =>
+            {
+                BrightnessOffset += Math.Min(
+                    0.05,
+                    _settingsService.MaximumBrightness - TargetConfiguration.Brightness
+                );
+            });
         }
 
         if (_settingsService.DecreaseBrightnessOffsetHotKey != HotKey.None)
         {
-            _hotKeyService.RegisterHotKey(
-                _settingsService.DecreaseBrightnessOffsetHotKey,
-                () =>
-                {
-                    BrightnessOffset += Math.Max(
-                        -0.05,
-                        _settingsService.MinimumBrightness - TargetConfiguration.Brightness
-                    );
-                }
-            );
+            _hotKeyService.RegisterHotKey(_settingsService.DecreaseBrightnessOffsetHotKey, () =>
+            {
+                BrightnessOffset += Math.Max(
+                    -0.05,
+                    _settingsService.MinimumBrightness - TargetConfiguration.Brightness
+                );
+            });
         }
 
         if (_settingsService.ResetConfigurationOffsetHotKey != HotKey.None)
@@ -473,9 +456,8 @@ public partial class DashboardViewModel : ViewModelBase
     {
         IsEnabled = false;
         _enableAfterDelayRegistration?.Dispose();
-        _enableAfterDelayRegistration = Timer.QueueDelayedAction(
-            duration,
-            () => Dispatcher.UIThread.Post(() => IsEnabled = true)
+        _enableAfterDelayRegistration = Timer.QueueDelayedAction(duration, () =>
+            Dispatcher.UIThread.Post(() => IsEnabled = true)
         );
     }
 

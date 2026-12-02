@@ -109,8 +109,8 @@ public partial class LocationSettingsTabViewModel : SettingsTabViewModelBase
 
         try
         {
-            Location =
-                GeoLocation.TryParse(LocationQuery) ?? await GeoLocation.SearchAsync(LocationQuery);
+            Location = GeoLocation.TryParse(LocationQuery)
+                ?? await GeoLocation.SearchAsync(LocationQuery);
         }
         catch
         {
