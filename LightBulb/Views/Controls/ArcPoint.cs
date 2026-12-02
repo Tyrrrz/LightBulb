@@ -5,29 +5,15 @@ using Avalonia.Media;
 
 namespace LightBulb.Views.Controls;
 
-public class ArcPoint : Shape
+public partial class ArcPoint : Shape
 {
-    public static readonly StyledProperty<double> AngleProperty = AvaloniaProperty.Register<
-        ArcPoint,
-        double
-    >(nameof(Angle), coerce: (_, a) => a % 360.0);
+    private static double CoerceAngle(AvaloniaObject sender, double value) => value % 360.0;
 
-    public static readonly StyledProperty<double> SizeProperty = AvaloniaProperty.Register<
-        ArcPoint,
-        double
-    >(nameof(Size));
+    [GeneratedStyledProperty(CoerceMethodName = nameof(CoerceAngle))]
+    public partial double Angle { get; set; }
 
-    public double Angle
-    {
-        get => GetValue(AngleProperty);
-        set => SetValue(AngleProperty, value);
-    }
-
-    public double Size
-    {
-        get => GetValue(SizeProperty);
-        set => SetValue(SizeProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial double Size { get; set; }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs args)
     {

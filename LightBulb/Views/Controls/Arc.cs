@@ -7,29 +7,15 @@ namespace LightBulb.Views.Controls;
 
 // Modified from an example by Sean Sexton
 // https://wpf.2000things.com/2014/09/11/1156-changing-circular-progress-control-to-be-only-an-arc
-public class Arc : Shape
+public partial class Arc : Shape
 {
-    public static readonly StyledProperty<double> StartAngleProperty = AvaloniaProperty.Register<
-        Arc,
-        double
-    >(nameof(StartAngle), coerce: (_, a) => a % 360.0);
+    private static double CoerceAngle(AvaloniaObject sender, double value) => value % 360.0;
 
-    public static readonly StyledProperty<double> EndAngleProperty = AvaloniaProperty.Register<
-        Arc,
-        double
-    >(nameof(EndAngle), coerce: (_, a) => a % 360.0);
+    [GeneratedStyledProperty(CoerceMethodName = nameof(CoerceAngle))]
+    public partial double StartAngle { get; set; }
 
-    public double StartAngle
-    {
-        get => GetValue(StartAngleProperty);
-        set => SetValue(StartAngleProperty, value);
-    }
-
-    public double EndAngle
-    {
-        get => GetValue(EndAngleProperty);
-        set => SetValue(EndAngleProperty, value);
-    }
+    [GeneratedStyledProperty(CoerceMethodName = nameof(CoerceAngle))]
+    public partial double EndAngle { get; set; }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs args)
     {

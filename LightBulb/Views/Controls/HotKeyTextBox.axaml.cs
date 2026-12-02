@@ -9,11 +9,6 @@ namespace LightBulb.Views.Controls;
 
 public partial class HotKeyTextBox : UserControl
 {
-    public static readonly StyledProperty<HotKey> HotKeyProperty = AvaloniaProperty.Register<
-        HotKeyTextBox,
-        HotKey
-    >(nameof(HotKey), defaultBindingMode: BindingMode.TwoWay);
-
     public HotKeyTextBox()
     {
         InitializeComponent();
@@ -22,11 +17,8 @@ public partial class HotKeyTextBox : UserControl
         TextBox.AddHandler(KeyDownEvent, TextBox_OnKeyDown, RoutingStrategies.Tunnel);
     }
 
-    public HotKey HotKey
-    {
-        get => GetValue(HotKeyProperty);
-        set => SetValue(HotKeyProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultBindingMode = BindingMode.TwoWay)]
+    public partial HotKey HotKey { get; set; }
 
     private void TextBox_OnKeyDown(object? sender, KeyEventArgs args)
     {
