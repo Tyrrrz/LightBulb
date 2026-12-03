@@ -1,12 +1,11 @@
 using System;
 using AwesomeAssertions;
-using Xunit;
 
 namespace LightBulb.Core.Tests;
 
 public class CycleSpecs
 {
-    [Fact]
+    [Test]
     public void I_observe_day_time_color_configuration_during_day_time()
     {
         // Arrange
@@ -32,7 +31,7 @@ public class CycleSpecs
         configuration.Should().Be(dayConfiguration);
     }
 
-    [Fact]
+    [Test]
     public void I_observe_night_time_color_configuration_during_night_time()
     {
         // Arrange
@@ -58,7 +57,7 @@ public class CycleSpecs
         configuration.Should().Be(nightConfiguration);
     }
 
-    [Fact]
+    [Test]
     public void I_observe_intermediate_color_configuration_during_a_transition_from_day_time_to_night_time()
     {
         // Arrange
@@ -87,7 +86,7 @@ public class CycleSpecs
         configuration.Brightness.Should().BeGreaterThan(nightConfiguration.Brightness);
     }
 
-    [Fact]
+    [Test]
     public void I_observe_intermediate_color_configuration_during_a_transition_from_night_time_to_day_time()
     {
         // Arrange
@@ -116,7 +115,7 @@ public class CycleSpecs
         configuration.Brightness.Should().BeGreaterThan(nightConfiguration.Brightness);
     }
 
-    [Fact]
+    [Test]
     public void I_observe_the_same_color_configuration_right_before_and_right_after_midnight()
     {
         // Arrange
@@ -153,7 +152,7 @@ public class CycleSpecs
         configuration1.Should().Be(configuration2);
     }
 
-    [Fact]
+    [Test]
     public void I_observe_no_abrupt_changes_in_color_configuration_during_the_whole_cycle()
     {
         // Arrange
@@ -200,11 +199,13 @@ public class CycleSpecs
                 || Math.Abs(configuration1.Brightness - configuration2.Brightness)
                     >= Math.Abs(dayConfiguration.Brightness - nightConfiguration.Brightness) / 2;
 
-            Assert.False(
-                isHarshJump,
-                $"Detected a harsh jump in color configuration from {instant1} to {instant2}: "
-                    + $"{configuration1} -> {configuration2}."
-            );
+            if (isHarshJump)
+            {
+                throw new Exception(
+                    $"Detected a harsh jump in color configuration from {instant1} to {instant2}: "
+                        + $"{configuration1} -> {configuration2}."
+                );
+            }
         }
     }
 }
