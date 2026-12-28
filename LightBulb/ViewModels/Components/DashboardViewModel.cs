@@ -126,13 +126,9 @@ public partial class DashboardViewModel : ViewModelBase
 
     // Only set while temporarily disabled
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDisabledTemporarily))]
     [NotifyPropertyChangedFor(nameof(DisabledUntilText))]
-    [NotifyPropertyChangedFor(nameof(ClockInstant))]
     [NotifyPropertyChangedFor(nameof(StatusText))]
     public partial DateTimeOffset? DisabledUntil { get; set; }
-
-    public bool IsDisabledTemporarily => DisabledUntil is not null;
 
     public string? DisabledUntilText =>
         DisabledUntil is { } disabledUntil
@@ -152,11 +148,7 @@ public partial class DashboardViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(SunsetTransitionTooltip))]
     [NotifyPropertyChangedFor(nameof(TargetConfiguration))]
     [NotifyPropertyChangedFor(nameof(CycleState))]
-    [NotifyPropertyChangedFor(nameof(ClockInstant))]
     public partial DateTimeOffset Instant { get; set; } = DateTimeOffset.Now;
-
-    // Time displayed on the dashboard: either the re-enable time or the current time
-    public DateTimeOffset ClockInstant => DisabledUntil?.ToLocalTime() ?? Instant;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOffsetEnabled))]

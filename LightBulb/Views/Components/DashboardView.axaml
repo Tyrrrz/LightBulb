@@ -223,24 +223,11 @@
                 Spacing="4"
                 ToolTip.Tip="{Binding DisabledUntilText}"
             >
-                <materialIcons:MaterialIcon
-                    Width="16"
-                    Height="16"
-                    Classes.timer="{Binding IsDisabledTemporarily}"
-                >
-                    <materialIcons:MaterialIcon.Styles>
-                        <Style Selector="materialIcons|MaterialIcon">
-                            <Setter Property="Kind" Value="ClockOutline" />
-                        </Style>
-                        <Style Selector="materialIcons|MaterialIcon.timer">
-                            <Setter Property="Kind" Value="TimerOutline" />
-                        </Style>
-                    </materialIcons:MaterialIcon.Styles>
-                </materialIcons:MaterialIcon>
+                <materialIcons:MaterialIcon Width="16" Height="16" Kind="ClockOutline" />
                 <TextBlock
                     FontSize="14"
                     FontWeight="Light"
-                    Text="{Binding ClockInstant, StringFormat={}{0:t}}"
+                    Text="{Binding Instant, StringFormat={}{0:t}}"
                 />
             </StackPanel>
         </Panel>
