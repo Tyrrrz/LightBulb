@@ -124,7 +124,6 @@ public partial class DashboardViewModel : ViewModelBase
 
     public bool IsActive => IsEnabled && !IsPaused || IsCyclePreviewEnabled;
 
-    // Only set while temporarily disabled
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisabledUntilText))]
     [NotifyPropertyChangedFor(nameof(StatusText))]
