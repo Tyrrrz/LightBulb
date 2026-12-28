@@ -144,6 +144,7 @@ public partial class LocalizationManager
             [nameof(TrayDisableFor1MinuteMenuItem)] = "На 1 хвилину",
             [nameof(TrayExitMenuItem)] = "Вийти",
             [nameof(TrayTooltipDisabled)] = "Вимкнено",
+            [nameof(DisabledUntilTooltip)] = "Вимкнено до {0}",
             [nameof(UpdateAvailableTitle)] = "Доступне оновлення",
             [nameof(UpdateAvailableMessage)] = """
                 Оновлення до {0} v{1} завантажено.

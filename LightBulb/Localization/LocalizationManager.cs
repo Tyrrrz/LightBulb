@@ -214,6 +214,7 @@ public partial class LocalizationManager
     public string TrayExitMenuItem => Get();
 
     public string TrayTooltipDisabled => Get();
+    public string DisabledUntilTooltip => Get();
 
     // ---- Dialog messages ----
 

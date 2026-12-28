@@ -32,7 +32,6 @@ public partial class DashboardViewModel : ViewModelBase
     private readonly Timer _updateConfigurationTimer;
     private readonly Timer _updateIsPausedTimer;
 
-    private IDisposable? _enableAfterDelayRegistration;
     private ColorConfiguration? _configurationSmoothingSource;
     private ColorConfiguration? _configurationSmoothingTarget;
 
@@ -61,8 +60,8 @@ public partial class DashboardViewModel : ViewModelBase
                 {
                     if (v)
                     {
-                        // Cancel any activate 'disable temporarily' timers
-                        _enableAfterDelayRegistration?.Dispose();
+                        // Cancel any active temporary disablement
+                        DisabledUntil = null;
 
                         // Invalidate device contexts
                         _gammaService.InvalidateDeviceContexts();
@@ -76,6 +75,7 @@ public partial class DashboardViewModel : ViewModelBase
                 {
                     OnPropertyChanged(nameof(SunsetTransitionTooltip));
                     OnPropertyChanged(nameof(SunriseTransitionTooltip));
+                    OnPropertyChanged(nameof(DisabledUntilText));
                     OnPropertyChanged(nameof(StatusText));
                 }
             ),
@@ -124,6 +124,24 @@ public partial class DashboardViewModel : ViewModelBase
 
     public bool IsActive => IsEnabled && !IsPaused || IsCyclePreviewEnabled;
 
+    // Only set while temporarily disabled
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDisabledTemporarily))]
+    [NotifyPropertyChangedFor(nameof(DisabledUntilText))]
+    [NotifyPropertyChangedFor(nameof(ClockInstant))]
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    public partial DateTimeOffset? DisabledUntil { get; set; }
+
+    public bool IsDisabledTemporarily => DisabledUntil is not null;
+
+    public string? DisabledUntilText =>
+        DisabledUntil is { } disabledUntil
+            ? string.Format(
+                LocalizationManager.DisabledUntilTooltip,
+                disabledUntil.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)
+            )
+            : null;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SolarTimes))]
     [NotifyPropertyChangedFor(nameof(SunriseStart))]
@@ -134,7 +152,11 @@ public partial class DashboardViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(SunsetTransitionTooltip))]
     [NotifyPropertyChangedFor(nameof(TargetConfiguration))]
     [NotifyPropertyChangedFor(nameof(CycleState))]
+    [NotifyPropertyChangedFor(nameof(ClockInstant))]
     public partial DateTimeOffset Instant { get; set; } = DateTimeOffset.Now;
+
+    // Time displayed on the dashboard: either the re-enable time or the current time
+    public DateTimeOffset ClockInstant => DisabledUntil?.ToLocalTime() ?? Instant;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOffsetEnabled))]
@@ -252,7 +274,7 @@ public partial class DashboardViewModel : ViewModelBase
                 ? CurrentConfiguration.Temperature.ToString("F0")
                     + " / "
                     + CurrentConfiguration.Brightness.ToString("P0")
-                : LocalizationManager.TrayTooltipDisabled
+                : DisabledUntilText ?? LocalizationManager.TrayTooltipDisabled
         );
 
     private void RegisterHotKeys()
@@ -328,6 +350,10 @@ public partial class DashboardViewModel : ViewModelBase
 
     private void UpdateInstant()
     {
+        // Compare against the system clock, so that time spent in sleep mode is accounted for
+        if (DisabledUntil <= DateTimeOffset.Now)
+            IsEnabled = true;
+
         // If in cycle preview mode, advance quickly until the full cycle has been reached
         if (IsCyclePreviewEnabled)
         {
@@ -455,10 +481,7 @@ public partial class DashboardViewModel : ViewModelBase
     private void DisableTemporarily(TimeSpan duration)
     {
         IsEnabled = false;
-        _enableAfterDelayRegistration?.Dispose();
-        _enableAfterDelayRegistration = Timer.QueueDelayedAction(duration, () =>
-            Dispatcher.UIThread.Post(() => IsEnabled = true)
-        );
+        DisabledUntil = DateTimeOffset.Now + duration;
     }
 
     [RelayCommand]
@@ -488,8 +511,6 @@ public partial class DashboardViewModel : ViewModelBase
             _updateInstantTimer.Dispose();
             _updateConfigurationTimer.Dispose();
             _updateIsPausedTimer.Dispose();
-
-            _enableAfterDelayRegistration?.Dispose();
         }
 
         base.Dispose(disposing);

@@ -145,6 +145,7 @@ public partial class LocalizationManager
             [nameof(TrayDisableFor1MinuteMenuItem)] = "Durante 1 minuto",
             [nameof(TrayExitMenuItem)] = "Salir",
             [nameof(TrayTooltipDisabled)] = "Desactivado",
+            [nameof(DisabledUntilTooltip)] = "Desactivado hasta las {0}",
             [nameof(UpdateAvailableTitle)] = "Actualización disponible",
             [nameof(UpdateAvailableMessage)] = """
                 La actualización a {0} v{1} ha sido descargada.

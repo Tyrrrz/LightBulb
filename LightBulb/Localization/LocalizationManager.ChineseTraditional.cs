@@ -139,6 +139,7 @@ public partial class LocalizationManager
             [nameof(TrayDisableFor1MinuteMenuItem)] = "停用 1 分鐘",
             [nameof(TrayExitMenuItem)] = "結束",
             [nameof(TrayTooltipDisabled)] = "已停用",
+            [nameof(DisabledUntilTooltip)] = "已停用至 {0}",
             // Dialog messages
             [nameof(UpdateAvailableTitle)] = "有可用更新",
             [nameof(UpdateAvailableMessage)] = """
