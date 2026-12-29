@@ -52,8 +52,8 @@ public partial class DashboardViewModel : ViewModelBase
         _eventSubscription = Disposable.Merge(
             // Invalidate the cached local time zone when the system clock or time zone changes
             // https://github.com/Tyrrrz/LightBulb/issues/465
-            SystemEvent.Register(SystemEvent.Ids.TimeChanged, TimeZoneInfo.ClearCachedData),
-            SystemEvent.Register(SystemEvent.Ids.SettingsChanged, TimeZoneInfo.ClearCachedData),
+            SystemEvent.Register(SystemEvent.Ids.TimeChanged, InvalidateTimeZone),
+            SystemEvent.Register(SystemEvent.Ids.SettingsChanged, InvalidateTimeZone),
             this.WatchProperty(
                 o => o.IsEnabled,
                 v =>
@@ -267,6 +267,18 @@ public partial class DashboardViewModel : ViewModelBase
                     + CurrentConfiguration.Brightness.ToString("P0")
                 : DisabledUntilText ?? LocalizationManager.TrayTooltipDisabled
         );
+
+    private void InvalidateTimeZone()
+    {
+        TimeZoneInfo.ClearCachedData();
+
+        // Refresh texts that are formatted using the local time zone
+        Dispatcher.UIThread.Post(() =>
+        {
+            OnPropertyChanged(nameof(DisabledUntilText));
+            OnPropertyChanged(nameof(StatusText));
+        });
+    }
 
     private void RegisterHotKeys()
     {
