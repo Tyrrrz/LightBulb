@@ -110,6 +110,7 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsActive))]
     [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(CycleState))]
     public partial bool IsEnabled { get; set; } = true;
 
     [ObservableProperty]
@@ -127,6 +128,7 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisabledUntilText))]
     [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(CycleState))]
     public partial DateTimeOffset? DisabledUntil { get; set; }
 
     public string? DisabledUntilText =>
@@ -249,6 +251,7 @@ public partial class DashboardViewModel : ViewModelBase
     public CycleState CycleState =>
         this switch
         {
+            _ when !IsEnabled && DisabledUntil is not null => CycleState.TemporarilyDisabled,
             _ when CurrentConfiguration != TargetConfiguration => CycleState.Transition,
             _ when !IsEnabled => CycleState.Disabled,
             _ when IsPaused => CycleState.Paused,
