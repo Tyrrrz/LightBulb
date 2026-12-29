@@ -13,8 +13,8 @@ public class CycleStateToMaterialIconKindConverter : IValueConverter
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value switch
         {
-            CycleState.TemporarilyDisabled => MaterialIconKind.TimerSand,
             CycleState.Disabled => MaterialIconKind.Cancel,
+            CycleState.TemporarilyDisabled => MaterialIconKind.TimerSand,
             CycleState.Paused => MaterialIconKind.PauseCircleOutline,
             CycleState.Day => MaterialIconKind.WhiteBalanceSunny,
             CycleState.Night => MaterialIconKind.MoonAndStars,
