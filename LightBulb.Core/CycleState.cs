@@ -2,8 +2,8 @@ namespace LightBulb.Core;
 
 public enum CycleState
 {
-    TemporarilyDisabled,
     Disabled,
+    TemporarilyDisabled,
     Paused,
     Day,
     Night,
