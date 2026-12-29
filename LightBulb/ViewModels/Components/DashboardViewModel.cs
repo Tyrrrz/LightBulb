@@ -367,10 +367,10 @@ public partial class DashboardViewModel : ViewModelBase
         else
         {
             Instant = DateTimeOffset.Now;
-
-            if (DisabledUntil <= Instant)
-                IsEnabled = true;
         }
+
+        if (DisabledUntil <= DateTimeOffset.Now)
+            IsEnabled = true;
     }
 
     private void UpdateConfiguration()
