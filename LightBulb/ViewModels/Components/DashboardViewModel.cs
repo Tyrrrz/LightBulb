@@ -341,10 +341,6 @@ public partial class DashboardViewModel : ViewModelBase
 
     private void UpdateInstant()
     {
-        // Compare against the system clock, so that time spent in sleep mode is accounted for
-        if (DisabledUntil <= DateTimeOffset.Now)
-            IsEnabled = true;
-
         // If in cycle preview mode, advance quickly until the full cycle has been reached
         if (IsCyclePreviewEnabled)
         {
@@ -359,6 +355,9 @@ public partial class DashboardViewModel : ViewModelBase
         else
         {
             Instant = DateTimeOffset.Now;
+
+            if (DisabledUntil <= Instant)
+                IsEnabled = true;
         }
     }
 
