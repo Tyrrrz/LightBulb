@@ -14,7 +14,7 @@ public class CycleStateToMaterialIconKindConverter : IValueConverter
         value switch
         {
             CycleState.Disabled => MaterialIconKind.Cancel,
-            CycleState.TemporarilyDisabled => MaterialIconKind.TimerSand,
+            CycleState.TemporarilyDisabled => MaterialIconKind.TimerCancelOutline,
             CycleState.Paused => MaterialIconKind.PauseCircleOutline,
             CycleState.Day => MaterialIconKind.WhiteBalanceSunny,
             CycleState.Night => MaterialIconKind.MoonAndStars,
