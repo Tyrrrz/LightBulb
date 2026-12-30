@@ -3,7 +3,7 @@ using System.Threading;
 
 namespace LightBulb.PlatformInterop;
 
-public partial class Timer : IDisposable
+public class Timer : IDisposable
 {
     private readonly Action _tick;
     private readonly TimeSpan _firstTickDelay;
@@ -86,16 +86,5 @@ public partial class Timer : IDisposable
             _isDisposed = true;
             _internalTimer.Dispose();
         }
-    }
-}
-
-public partial class Timer
-{
-    public static IDisposable QueueDelayedAction(TimeSpan delay, Action callback)
-    {
-        var timer = new Timer(delay, Timeout.InfiniteTimeSpan, callback);
-        timer.Start();
-
-        return timer;
     }
 }

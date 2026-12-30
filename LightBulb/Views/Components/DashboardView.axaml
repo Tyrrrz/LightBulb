@@ -218,8 +218,10 @@
                 Margin="0,0,0,50"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Bottom"
+                Background="Transparent"
                 Orientation="Horizontal"
                 Spacing="4"
+                ToolTip.Tip="{Binding DisabledUntilText}"
             >
                 <materialIcons:MaterialIcon Width="16" Height="16" Kind="ClockOutline" />
                 <TextBlock

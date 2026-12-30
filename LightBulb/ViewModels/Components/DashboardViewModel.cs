@@ -32,7 +32,6 @@ public partial class DashboardViewModel : ViewModelBase
     private readonly Timer _updateConfigurationTimer;
     private readonly Timer _updateIsPausedTimer;
 
-    private IDisposable? _enableAfterDelayRegistration;
     private ColorConfiguration? _configurationSmoothingSource;
     private ColorConfiguration? _configurationSmoothingTarget;
 
@@ -53,16 +52,16 @@ public partial class DashboardViewModel : ViewModelBase
         _eventSubscription = Disposable.Merge(
             // Invalidate the cached local time zone when the system clock or time zone changes
             // https://github.com/Tyrrrz/LightBulb/issues/465
-            SystemEvent.Register(SystemEvent.Ids.TimeChanged, TimeZoneInfo.ClearCachedData),
-            SystemEvent.Register(SystemEvent.Ids.SettingsChanged, TimeZoneInfo.ClearCachedData),
+            SystemEvent.Register(SystemEvent.Ids.TimeChanged, InvalidateTimeZone),
+            SystemEvent.Register(SystemEvent.Ids.SettingsChanged, InvalidateTimeZone),
             this.WatchProperty(
                 o => o.IsEnabled,
                 v =>
                 {
                     if (v)
                     {
-                        // Cancel any activate 'disable temporarily' timers
-                        _enableAfterDelayRegistration?.Dispose();
+                        // Cancel any active temporary disablement
+                        DisabledUntil = null;
 
                         // Invalidate device contexts
                         _gammaService.InvalidateDeviceContexts();
@@ -76,6 +75,7 @@ public partial class DashboardViewModel : ViewModelBase
                 {
                     OnPropertyChanged(nameof(SunsetTransitionTooltip));
                     OnPropertyChanged(nameof(SunriseTransitionTooltip));
+                    OnPropertyChanged(nameof(DisabledUntilText));
                     OnPropertyChanged(nameof(StatusText));
                 }
             ),
@@ -110,6 +110,7 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsActive))]
     [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(CycleState))]
     public partial bool IsEnabled { get; set; } = true;
 
     [ObservableProperty]
@@ -123,6 +124,20 @@ public partial class DashboardViewModel : ViewModelBase
     public partial bool IsCyclePreviewEnabled { get; set; }
 
     public bool IsActive => IsEnabled && !IsPaused || IsCyclePreviewEnabled;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisabledUntilText))]
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(CycleState))]
+    public partial DateTimeOffset? DisabledUntil { get; set; }
+
+    public string? DisabledUntilText =>
+        DisabledUntil is { } disabledUntil
+            ? string.Format(
+                LocalizationManager.DisabledUntilTooltip,
+                disabledUntil.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)
+            )
+            : null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SolarTimes))]
@@ -236,6 +251,7 @@ public partial class DashboardViewModel : ViewModelBase
     public CycleState CycleState =>
         this switch
         {
+            _ when !IsEnabled && DisabledUntil is not null => CycleState.TemporarilyDisabled,
             _ when CurrentConfiguration != TargetConfiguration => CycleState.Transition,
             _ when !IsEnabled => CycleState.Disabled,
             _ when IsPaused => CycleState.Paused,
@@ -252,8 +268,20 @@ public partial class DashboardViewModel : ViewModelBase
                 ? CurrentConfiguration.Temperature.ToString("F0")
                     + " / "
                     + CurrentConfiguration.Brightness.ToString("P0")
-                : LocalizationManager.TrayTooltipDisabled
+                : DisabledUntilText ?? LocalizationManager.TrayTooltipDisabled
         );
+
+    private void InvalidateTimeZone()
+    {
+        TimeZoneInfo.ClearCachedData();
+
+        // Refresh texts that are formatted using the local time zone
+        Dispatcher.UIThread.Post(() =>
+        {
+            OnPropertyChanged(nameof(DisabledUntilText));
+            OnPropertyChanged(nameof(StatusText));
+        });
+    }
 
     private void RegisterHotKeys()
     {
@@ -343,6 +371,9 @@ public partial class DashboardViewModel : ViewModelBase
         {
             Instant = DateTimeOffset.Now;
         }
+
+        if (DisabledUntil <= DateTimeOffset.Now)
+            IsEnabled = true;
     }
 
     private void UpdateConfiguration()
@@ -455,10 +486,7 @@ public partial class DashboardViewModel : ViewModelBase
     private void DisableTemporarily(TimeSpan duration)
     {
         IsEnabled = false;
-        _enableAfterDelayRegistration?.Dispose();
-        _enableAfterDelayRegistration = Timer.QueueDelayedAction(duration, () =>
-            Dispatcher.UIThread.Post(() => IsEnabled = true)
-        );
+        DisabledUntil = DateTimeOffset.Now + duration;
     }
 
     [RelayCommand]
@@ -488,8 +516,6 @@ public partial class DashboardViewModel : ViewModelBase
             _updateInstantTimer.Dispose();
             _updateConfigurationTimer.Dispose();
             _updateIsPausedTimer.Dispose();
-
-            _enableAfterDelayRegistration?.Dispose();
         }
 
         base.Dispose(disposing);

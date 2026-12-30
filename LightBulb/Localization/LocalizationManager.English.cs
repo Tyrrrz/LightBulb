@@ -154,6 +154,7 @@ public partial class LocalizationManager
             [nameof(TrayDisableFor1MinuteMenuItem)] = "For 1 minute",
             [nameof(TrayExitMenuItem)] = "Exit",
             [nameof(TrayTooltipDisabled)] = "Disabled",
+            [nameof(DisabledUntilTooltip)] = "Disabled until {0}",
             // Dialog messages
             [nameof(UpdateAvailableTitle)] = "Update available",
             [nameof(UpdateAvailableMessage)] = """
