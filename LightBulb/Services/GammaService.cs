@@ -32,6 +32,19 @@ public partial class GammaService : IDisposable
             // https://github.com/Tyrrrz/LightBulb/issues/223
             SystemHook.TryRegister(SystemHook.Ids.ForegroundWindowChanged, InvalidateGamma)
                 ?? Disposable.Null,
+            // Windows may reset gamma when the foreground window is maximized, restored, or enters
+            // or exits full screen, none of which changes which window is in the foreground.
+            // https://github.com/Tyrrrz/LightBulb/issues/482
+            SystemHook.TryRegister(SystemHook.Ids.ObjectLocationChanged, (windowHandle, objectId) =>
+            {
+                // This event is also raised for the mouse cursor, text caret, UI elements, etc.
+                if (objectId != SystemHook.ObjectIds.Window)
+                    return;
+
+                using var foregroundWindow = Window.TryGetForeground();
+                if (foregroundWindow?.Handle == windowHandle)
+                    InvalidateGamma();
+            }) ?? Disposable.Null,
             PowerSettingNotification.TryRegister(
                 PowerSettingNotification.Ids.ConsoleDisplayStateChanged,
                 InvalidateGamma
